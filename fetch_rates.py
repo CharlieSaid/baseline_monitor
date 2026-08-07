@@ -11,6 +11,7 @@ Exits with status 1 if any source fails or returns no data (so CI can alert).
 
 import argparse
 import json
+import random
 import sys
 from datetime import date
 from pathlib import Path
@@ -20,15 +21,20 @@ from scrapers import SOURCES
 OUTPUT = Path(__file__).parent / "data" / "rates.json"
 HISTORY = Path(__file__).parent / "data" / "history.json"
 
-RATE_SOURCES = [
-    {
-        "key": source.__name__.rsplit(".", 1)[-1],
-        "name": source.NAME,
-        "fetch": source.fetch_rate,
-        "url": source.URL,
-    }
-    for source in SOURCES
-]
+
+def rate_sources() -> list[dict]:
+    sources = [
+        {
+            "key": source.__name__.rsplit(".", 1)[-1],
+            "name": source.NAME,
+            "fetch": source.fetch_rate,
+            "url": source.URL,
+        }
+        for source in SOURCES
+    ]
+    # Vary request order each run so the job does not hit banks in a fixed sequence.
+    random.shuffle(sources)
+    return sources
 
 
 def require_rate(rate: float | None, source_name: str) -> float:
@@ -86,10 +92,11 @@ def main() -> None:
     results = []
     rates_by_key: dict[str, float] = {}
     errors = []
+    sources = rate_sources()
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
-    for source in RATE_SOURCES:
+    for source in sources:
         name = source["name"]
         try:
             rate = require_rate(source["fetch"](), name)
@@ -119,7 +126,7 @@ def main() -> None:
 
     if errors:
         alert(
-            f"{len(errors)}/{len(RATE_SOURCES)} rate sources failed; "
+            f"{len(errors)}/{len(sources)} rate sources failed; "
             "rates.json may be incomplete."
         )
         sys.exit(1)

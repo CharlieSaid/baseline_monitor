@@ -2,7 +2,7 @@
 
 import urllib.request
 
-from scrapers.common import find_first_percent
+from scrapers.common import browser_headers, find_first_percent, pace
 
 NAME = "Ally HYSA"
 URL = "https://www.ally.com/bank/online-savings-account/"
@@ -11,11 +11,21 @@ _API_KEY = "TMqqqyuyVeNnD1HTgvsNu6lulUHL9ksc"
 
 
 def fetch_rate() -> float:
+    pace()
     req = urllib.request.Request(
         RATES_API,
-        headers={"User-Agent": "rate-leaderboard/1.0", "api-key": _API_KEY},
+        headers=browser_headers(
+            referer=URL,
+            accept="application/json,text/plain,*/*;q=0.8",
+            extra={
+                "api-key": _API_KEY,
+                "Sec-Fetch-Dest": "empty",
+                "Sec-Fetch-Mode": "cors",
+                "Sec-Fetch-Site": "same-site",
+            },
+        ),
     )
-    with urllib.request.urlopen(req, timeout=10) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         raw = resp.read().decode("utf-8", errors="replace")
     rate = find_first_percent(
         raw,

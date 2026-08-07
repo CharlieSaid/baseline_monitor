@@ -2,9 +2,11 @@ name: Update Rates
 
 on:
   schedule:
-    # 8 AM ET = 13:00 UTC (adjust for DST as needed)
-    - cron: "0 13 * * *"
-  workflow_dispatch: # allow manual trigger
+    # Earliest start ~8 AM ET (12:00 UTC). A random sleep below spreads
+    # the actual scrape across the following ~3 hours so it is not
+    # always at the same clock time.
+    - cron: "0 12 * * *"
+  workflow_dispatch: # allow manual trigger (skips random delay)
 
 permissions:
   contents: write
@@ -24,6 +26,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+
+      - name: Randomize daily start time
+        if: github.event_name == 'schedule'
+        run: |
+          # 0–10800 seconds (0–3 hours) after the cron fire time
+          DELAY=$((RANDOM % 10801))
+          echo "Scheduled run — sleeping ${DELAY}s (~$((DELAY / 60)) min) before scraping"
+          sleep "$DELAY"
 
       - name: Fetch and validate rates
         run: |

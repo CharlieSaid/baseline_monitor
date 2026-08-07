@@ -3,7 +3,7 @@
 import json
 import urllib.request
 
-from scrapers.common import find_first_percent
+from scrapers.common import browser_headers, find_first_percent, pace
 
 NAME = "Capital One HYSA"
 URL = "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/"
@@ -15,17 +15,23 @@ PSA_REGEX = (
 
 def fetch_rate() -> float:
     body = json.dumps({"include": ["RATES"], "isRenewableRate": True}).encode()
+    pace()
     req = urllib.request.Request(
         API_URL,
         data=body,
-        headers={
-            "User-Agent": "rate-leaderboard/1.0",
-            "Content-Type": "application/json",
-            "Accept": "application/json;v=4",
-        },
+        headers=browser_headers(
+            referer=URL,
+            accept="application/json;v=4",
+            extra={
+                "Content-Type": "application/json",
+                "Sec-Fetch-Dest": "empty",
+                "Sec-Fetch-Mode": "cors",
+                "Sec-Fetch-Site": "same-site",
+            },
+        ),
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=10) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         raw = resp.read().decode("utf-8", errors="replace")
     rate = find_first_percent(raw, PSA_REGEX)
     if rate is not None:
