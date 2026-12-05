@@ -24,7 +24,7 @@ Ultimately, I made this for me, because I like knowing what rate my cash is earn
 In more academic terms, providing price transparency for all buyers in a free market increases the competition incentive for sellers.  Millions of Americans overpay for products which underdeliver relative to competing products, simply because they aren't aware of the cheaper, better alternatives.  The more simple, clear comparison we can have between market products, the better those products will become.
 
 ## How it works
- - GitHub Actions runs `fetch_rates.py`, which triggers all 24 Python web scrapers.
+ - GitHub Actions runs `fetch_rates.py`, which triggers all 22 Python web scrapers.
  - Results get written to `data/rates.json` and `data/history.json`.
  - The webpage is static and loads the data from GitHub.
 
@@ -38,6 +38,7 @@ Since the data is so basic and takes minimal space, I didn't feel a need to use 
  - HTML/CSS/JS
  - GitHub Actions
  - GitHub Pages
+ - Built with Cursor
 
 ## Disclaimers
  - This is not financial advice.
