@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import statistics
 import sys
+from datetime import date
 from pathlib import Path
 
 from scrapers import SOURCES
@@ -31,6 +32,8 @@ MAX_RATE = 12.0
 MAX_DAY_CHANGE = 1.5
 MAX_BENCHMARK_DAY_CHANGE = 1.0
 MAX_MEDIAN_DEVIATION = 1.5
+# After an outage, rates can move a lot vs the last stored day — skip DoD then.
+MAX_HISTORY_GAP_DAYS = 7
 
 BENCHMARK_KEYS = frozenset({"tbill_4week", "vmfxx"})
 
@@ -107,6 +110,19 @@ def day_over_day_issues(payload: dict, history: list) -> list[str]:
             prior = entry
             break
     if prior is None:
+        return []
+
+    try:
+        today_d = date.fromisoformat(today) if today else date.today()
+        prior_d = date.fromisoformat(prior["date"])
+        gap = (today_d - prior_d).days
+    except ValueError:
+        gap = 0
+    if gap > MAX_HISTORY_GAP_DAYS:
+        print(
+            f"Skipping day-over-day checks — {gap} days since last history "
+            f"entry ({prior['date']}; threshold {MAX_HISTORY_GAP_DAYS})."
+        )
         return []
 
     issues = []
