@@ -1,6 +1,9 @@
 /**
  * Baseline Monitor — leaderboard + historical rate chart.
  * Chart.js via CDN. Default series: top 5 HYSA + T-Bill + VMFXX.
+ *
+ * X-axis is a real time scale. Missing calendar days take horizontal space
+ * and do not get a connecting line (no flat “teleport” across outages).
  */
 
 const RATES_URL = "data/rates.json";
@@ -8,6 +11,9 @@ const HISTORY_URL = "data/history.json";
 
 const BENCHMARK_KEYS = new Set(["tbill_4week", "vmfxx"]);
 const RANGE_DAYS = { "1M": 30, "3M": 90, "6M": 180, ALL: null };
+/** Break the line when consecutive samples are more than this many days apart. */
+const GAP_BREAK_DAYS = 1.5;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SERIES_COLORS = [
   "#f5a623",
@@ -48,15 +54,19 @@ function pickBaseKeys(rateList) {
   return [...topHysa, ...benchmarks];
 }
 
+function parseDay(isoDate) {
+  return new Date(isoDate + "T00:00:00");
+}
+
 function filterHistoryByRange(entries, range) {
   const days = RANGE_DAYS[range];
   if (!days || entries.length === 0) return entries;
 
-  const last = new Date(entries[entries.length - 1].date + "T00:00:00");
+  const last = parseDay(entries[entries.length - 1].date);
   const cutoff = new Date(last);
   cutoff.setDate(cutoff.getDate() - days + 1);
 
-  return entries.filter((e) => new Date(e.date + "T00:00:00") >= cutoff);
+  return entries.filter((e) => parseDay(e.date) >= cutoff);
 }
 
 function seriesColor(key, index) {
@@ -65,6 +75,41 @@ function seriesColor(key, index) {
     return key === "tbill_4week" ? "#94a3b8" : "#64748b";
   }
   return SERIES_COLORS[index % SERIES_COLORS.length];
+}
+
+/**
+ * Build {x,y} points on a real timeline. Insert a null after a long gap so
+ * Chart.js does not draw a line across missing months.
+ */
+function buildSeriesPoints(filtered, key) {
+  const points = [];
+  let prevMs = null;
+
+  for (const entry of filtered) {
+    const ms = parseDay(entry.date).getTime();
+    const value = entry.rates[key];
+    const y = value == null ? null : value;
+
+    if (prevMs != null) {
+      const gapDays = (ms - prevMs) / DAY_MS;
+      if (gapDays > GAP_BREAK_DAYS) {
+        // Null sentinel breaks the stroke; x stays on the timeline.
+        points.push({ x: prevMs + DAY_MS, y: null });
+      }
+    }
+
+    points.push({ x: ms, y });
+    prevMs = ms;
+  }
+
+  return points;
+}
+
+function gapTooLarge(ctx) {
+  const x0 = ctx.p0?.parsed?.x;
+  const x1 = ctx.p1?.parsed?.x;
+  if (x0 == null || x1 == null) return true;
+  return Math.abs(x1 - x0) / DAY_MS > GAP_BREAK_DAYS;
 }
 
 function buildDatasets(filtered) {
@@ -81,16 +126,21 @@ function buildDatasets(filtered) {
     return {
       label: nameByKey[key] || key,
       key,
-      data: filtered.map((e) => e.rates[key] ?? null),
+      data: buildSeriesPoints(filtered, key),
       borderColor: color,
       backgroundColor: color,
       borderWidth: isHighlight ? 3 : isExtra ? 2.5 : 1.75,
       borderDash: isBenchmark ? [5, 4] : [],
-      pointRadius: isHighlight ? 3 : 0,
+      // Keep a small point so isolated samples after a gap (e.g. Dec 5) stay visible.
+      pointRadius: isHighlight ? 3.5 : 2,
       pointHoverRadius: 5,
       pointBackgroundColor: color,
       tension: 0.2,
-      spanGaps: true,
+      spanGaps: false,
+      segment: {
+        borderColor: (ctx) => (gapTooLarge(ctx) ? "transparent" : undefined),
+        borderDash: (ctx) => (gapTooLarge(ctx) ? [0, 1000] : undefined),
+      },
     };
   });
 }
@@ -99,7 +149,7 @@ function updateChart() {
   if (!chart) return;
 
   const filtered = filterHistoryByRange(history, activeRange);
-  chart.data.labels = filtered.map((e) => e.date);
+  chart.data.labels = undefined;
   chart.data.datasets = buildDatasets(filtered);
   chart.update();
   syncRowHighlight();
@@ -112,12 +162,12 @@ function initChart(canvas) {
   chart = new Chart(ctx, {
     type: "line",
     data: {
-      labels: filtered.map((e) => e.date),
       datasets: buildDatasets(filtered),
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      parsing: false,
       interaction: {
         mode: "nearest",
         intersect: false,
@@ -138,10 +188,21 @@ function initChart(canvas) {
           bodyColor: "#e8eaf0",
           padding: 10,
           displayColors: true,
+          filter: (item) => item.parsed.y != null,
           callbacks: {
+            title(items) {
+              const x = items[0]?.parsed?.x;
+              if (x == null) return "";
+              const d = new Date(x);
+              return d.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              });
+            },
             label(ctx) {
               const v = ctx.parsed.y;
-              if (v == null) return `${ctx.dataset.label}: —`;
+              if (v == null) return null;
               return `${ctx.dataset.label}: ${v.toFixed(2)}%`;
             },
           },
@@ -149,20 +210,22 @@ function initChart(canvas) {
       },
       scales: {
         x: {
+          type: "time",
+          time: {
+            unit: "day",
+            tooltipFormat: "MMM d, yyyy",
+            displayFormats: {
+              day: "M/d",
+              week: "M/d",
+              month: "MMM yyyy",
+            },
+          },
           ticks: {
             color: "#a8adc0",
             font: { family: "'DM Mono', monospace", size: 10 },
             maxRotation: 0,
-            autoSkipPadding: 16,
-            callback(_value, index, ticks) {
-              const label = this.getLabelForValue(index);
-              if (!label) return "";
-              // Show sparse ticks: first, last, and a few in between
-              const n = ticks.length;
-              if (index === 0 || index === n - 1) return formatTick(label);
-              if (n > 8 && index % Math.ceil(n / 5) !== 0) return "";
-              return formatTick(label);
-            },
+            autoSkip: true,
+            maxTicksLimit: 8,
           },
           grid: { color: "rgba(42,45,58,.6)" },
           border: { color: "#2a2d3a" },
@@ -181,11 +244,6 @@ function initChart(canvas) {
       },
     },
   });
-}
-
-function formatTick(isoDate) {
-  const [, m, d] = isoDate.split("-");
-  return `${Number(m)}/${Number(d)}`;
 }
 
 function setHighlight(key) {
