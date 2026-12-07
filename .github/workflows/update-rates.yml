@@ -36,6 +36,7 @@ jobs:
           sleep "$DELAY"
 
       - name: Fetch and validate rates
+        id: scrape
         run: |
           set -e
           attempt() {
@@ -50,6 +51,7 @@ jobs:
           attempt
 
       - name: Commit updated rates
+        if: success()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -58,8 +60,65 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: update rates $(date -u +%Y-%m-%d)"
           git push
 
-      # After one automatic retry, open (or comment on) a tracking issue.
-      # Watch the repo / enable issue notifications to get emailed by GitHub.
+      # Partial scrape: good data was committed above; still open/comment an
+      # issue so repo watchers get emailed without discarding the day's update.
+      - name: Alert on partial scrape failures
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          STATUS=data/scrape_status.json
+          if [ ! -f "$STATUS" ]; then
+            echo "No scrape_status.json — nothing to alert on"
+            exit 0
+          fi
+
+          FAILED_COUNT=$(python -c "import json; print(json.load(open('$STATUS')).get('failed_count', 0))")
+          if [ "$FAILED_COUNT" = "0" ]; then
+            echo "All scrapers succeeded"
+            exit 0
+          fi
+
+          FAILED_LIST=$(python - <<'PY'
+          import json
+          status = json.load(open("data/scrape_status.json"))
+          for item in status.get("failed", []):
+              print(f"- {item.get('name', item.get('key'))}: {item.get('error')}")
+          PY
+          )
+          SUCCEEDED=$(python -c "import json; s=json.load(open('data/scrape_status.json')); print(s.get('succeeded_count', 0))")
+          TOTAL=$(python -c "import json; s=json.load(open('data/scrape_status.json')); print(s.get('sources_total', 0))")
+
+          gh label create scraper-alert \
+            --description "Automated alert when rate scrape or validation fails" \
+            --color E11D48 \
+            --force 2>/dev/null || true
+
+          TITLE="Baseline Monitor: ${FAILED_COUNT} scraper(s) failed (partial update published)"
+          BODY="Some rate sources failed, but the workflow still published the ${SUCCEEDED}/${TOTAL} successful rates.
+
+          Failed:
+          ${FAILED_LIST}
+
+          Run: ${RUN_URL}
+
+          _(automated alert — close this issue once fixed)_"
+
+          EXISTING="$(gh issue list \
+            --label scraper-alert \
+            --state open \
+            --json number \
+            --jq '.[0].number')"
+
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+            echo "Commented on existing issue #$EXISTING"
+          else
+            gh issue create --title "$TITLE" --label scraper-alert --body "$BODY"
+          fi
+
+      # Hard failure (all scrapers dead, or validation anomalies): no commit.
       - name: Open issue on failure
         if: failure()
         env:
@@ -72,7 +131,7 @@ jobs:
             --force 2>/dev/null || true
 
           TITLE="Baseline Monitor: scrape/validation failed"
-          BODY="The Update Rates workflow failed after one retry (scraper error or data anomaly). Anomalous data was not committed.
+          BODY="The Update Rates workflow failed after one retry (all scrapers failed or a data anomaly). Anomalous data was not committed.
 
           Run: ${RUN_URL}
 

@@ -23,6 +23,7 @@ from scrapers import (
     varo_hysa,
     vmfxx,
     western_alliance_hysa,
+    x_money,
 )
 
 SOURCES = [
@@ -48,6 +49,7 @@ SOURCES = [
     western_alliance_hysa,
     forbright_hysa,
     etrade_hysa,
+    x_money,
 ]
 
 __all__ = [
@@ -74,4 +76,5 @@ __all__ = [
     "varo_hysa",
     "vmfxx",
     "western_alliance_hysa",
+    "x_money",
 ]

@@ -6,10 +6,13 @@ Exits 0 if data looks plausible, 1 if anomalies are found (so CI can open an iss
 
 Checks:
   1. rates.json exists and is well-formed
-  2. Every registered scraper key is present
-  3. Absolute bounds for HYSAs (benchmarks excluded)
-  4. Day-over-day change vs prior history (1.5pp HYSAs, 1.0pp benchmarks)
-  5. Median outlier for HYSAs only (benchmarks excluded — they often sit lower)
+  2. Absolute bounds for HYSAs (benchmarks excluded)
+  3. Day-over-day change vs prior history (1.5pp HYSAs, 1.0pp benchmarks)
+  4. Median outlier for HYSAs only (benchmarks excluded — they often sit lower)
+
+Missing sources from a partial scrape are reported as warnings (and handled by
+the scrape-status alert step) rather than hard validation failures, so one
+blocked bank does not discard the rest of the day's data.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from scrapers import SOURCES
 ROOT = Path(__file__).parent
 RATES_PATH = ROOT / "data" / "rates.json"
 HISTORY_PATH = ROOT / "data" / "history.json"
+STATUS_PATH = ROOT / "data" / "scrape_status.json"
 
 # Percentage points (APY units), not relative percent.
 MIN_RATE = 0.5
@@ -62,20 +66,35 @@ def load_history() -> list:
     return json.loads(HISTORY_PATH.read_text())
 
 
-def check_completeness(rates: list[dict]) -> list[str]:
-    issues = []
+def warn_completeness(rates: list[dict]) -> list[str]:
+    """Soft warnings for partial scrapes — do not fail the run by themselves."""
+    warnings = []
     keys = {r.get("key") for r in rates}
     missing = sorted(EXPECTED_KEYS - keys)
     extra = sorted(keys - EXPECTED_KEYS - {None})
     if missing:
-        issues.append(f"Missing {len(missing)} source(s): {', '.join(missing)}")
+        warnings.append(f"Missing {len(missing)} source(s): {', '.join(missing)}")
     if extra:
-        issues.append(f"Unexpected key(s): {', '.join(extra)}")
+        warnings.append(f"Unexpected key(s): {', '.join(extra)}")
     if len(rates) != len(EXPECTED_KEYS):
-        issues.append(
-            f"Expected {len(EXPECTED_KEYS)} rates, found {len(rates)}"
+        warnings.append(
+            f"Expected up to {len(EXPECTED_KEYS)} rates, found {len(rates)}"
         )
-    return issues
+    return warnings
+
+
+def known_scrape_failures() -> set[str]:
+    if not STATUS_PATH.exists():
+        return set()
+    try:
+        status = json.loads(STATUS_PATH.read_text())
+    except (json.JSONDecodeError, OSError):
+        return set()
+    return {
+        item.get("key")
+        for item in status.get("failed", [])
+        if isinstance(item, dict) and item.get("key")
+    }
 
 
 def check_bounds(rates: list[dict]) -> list[str]:
@@ -181,9 +200,20 @@ def main() -> None:
 
     rates = payload["rates"]
     history = load_history()
+    failed_keys = known_scrape_failures()
+
+    for warning in warn_completeness(rates):
+        # Expected when a scraper failed this run; still visible in logs.
+        if failed_keys and "Missing" in warning:
+            print(f"NOTE: {warning} (partial scrape)", file=sys.stderr)
+        else:
+            alert(f"(warn) {warning}")
+
+    if len(rates) < 3:
+        alert(f"Too few rates to publish ({len(rates)}); need at least 3")
+        sys.exit(1)
 
     issues: list[str] = []
-    issues.extend(check_completeness(rates))
     issues.extend(check_bounds(rates))
     issues.extend(day_over_day_issues(payload, history))
     issues.extend(median_outlier_issues(rates))
@@ -195,7 +225,8 @@ def main() -> None:
         sys.exit(1)
 
     print(
-        f"Validation OK — {len(rates)} rates, "
+        f"Validation OK — {len(rates)} rates"
+        f"{f' ({len(failed_keys)} scrape failure(s) tolerated)' if failed_keys else ''}, "
         f"HYSA bounds [{MIN_RATE}%, {MAX_RATE}%], "
         f"HYSA day-change {MAX_DAY_CHANGE}pp, "
         f"benchmark day-change {MAX_BENCHMARK_DAY_CHANGE}pp, "

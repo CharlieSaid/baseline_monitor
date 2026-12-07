@@ -6,7 +6,11 @@ Sources live in scrapers/ (one module per provider).
 
 Run daily via GitHub Actions. Writes rates.json and appends one daily
 snapshot to history.json (at most once per calendar day).
-Exits with status 1 if any source fails or returns no data (so CI can alert).
+
+Individual scraper failures are tolerated: successful rates are still
+written and recorded. A scrape_status.json sidecar lists failures so CI
+can open an alert without discarding the good data. Exits 1 only when
+every source fails (nothing safe to publish).
 """
 
 import argparse
@@ -20,6 +24,7 @@ from scrapers import SOURCES
 
 OUTPUT = Path(__file__).parent / "data" / "rates.json"
 HISTORY = Path(__file__).parent / "data" / "history.json"
+STATUS = Path(__file__).parent / "data" / "scrape_status.json"
 
 
 def rate_sources() -> list[dict]:
@@ -79,6 +84,25 @@ def record_history(rates_by_key: dict[str, float], today: str, *, force: bool = 
     print(f"{action} {HISTORY} ({HISTORY.stat().st_size} bytes)")
 
 
+def write_status(
+    *,
+    today: str,
+    sources_total: int,
+    succeeded: list[str],
+    failed: list[dict[str, str]],
+) -> None:
+    STATUS.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "updated": today,
+        "sources_total": sources_total,
+        "succeeded_count": len(succeeded),
+        "failed_count": len(failed),
+        "succeeded": succeeded,
+        "failed": failed,
+    }
+    STATUS.write_text(json.dumps(payload, indent=2) + "\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch savings rates and update data files.")
     parser.add_argument(
@@ -91,28 +115,38 @@ def main() -> None:
     today = date.today().isoformat()
     results = []
     rates_by_key: dict[str, float] = {}
-    errors = []
+    succeeded: list[str] = []
+    failed: list[dict[str, str]] = []
     sources = rate_sources()
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
     for source in sources:
         name = source["name"]
+        key = source["key"]
         try:
             rate = require_rate(source["fetch"](), name)
             results.append({
-                "key": source["key"],
+                "key": key,
                 "name": name,
                 "rate": rate,
                 "url": source["url"],
             })
-            rates_by_key[source["key"]] = rate
+            rates_by_key[key] = rate
+            succeeded.append(name)
             print(f"  ✓ {name}: {rate}%")
         except Exception as exc:
             message = f"{name}: {exc}"
-            errors.append(message)
+            failed.append({"key": key, "name": name, "error": str(exc)})
             alert(message)
             print(f"  ✗ {name}: {exc}", file=sys.stderr)
+
+    write_status(
+        today=today,
+        sources_total=len(sources),
+        succeeded=succeeded,
+        failed=failed,
+    )
 
     if not results:
         alert("All rate sources failed — not overwriting existing data.")
@@ -124,14 +158,17 @@ def main() -> None:
     OUTPUT.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"\nWrote {OUTPUT} ({OUTPUT.stat().st_size} bytes)")
 
-    if errors:
-        alert(
-            f"{len(errors)}/{len(sources)} rate sources failed; "
-            "rates.json may be incomplete."
-        )
-        sys.exit(1)
-
     record_history(rates_by_key, today, force=args.force_history)
+
+    if failed:
+        alert(
+            f"{len(failed)}/{len(sources)} rate sources failed; "
+            "published partial rates.json and will alert without failing the commit."
+        )
+        # Exit 0 so CI can commit good data; scrape_status.json drives the alert step.
+        return
+
+    print(f"All {len(sources)} rate sources succeeded.")
 
 
 if __name__ == "__main__":
