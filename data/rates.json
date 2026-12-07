@@ -2,10 +2,28 @@
   "updated": "2026-12-06",
   "rates": [
     {
+      "key": "ablebanking_hysa",
+      "name": "ableBanking HYSA",
+      "rate": 4.55,
+      "url": "https://www.ablebanking.com/savings"
+    },
+    {
+      "key": "pibank_hysa",
+      "name": "Pibank Savings",
+      "rate": 4.4,
+      "url": "https://www.pibank.com/pibank-savings/"
+    },
+    {
       "key": "tbill_4week",
       "name": "T-Bill (4-week)",
       "rate": 4.29,
       "url": "https://www.treasurydirect.gov/auctions/upcoming/"
+    },
+    {
+      "key": "peak_hysa",
+      "name": "Peak Bank Envision Savings",
+      "rate": 4.27,
+      "url": "https://www.peak.bank/peak-bank/savings"
     },
     {
       "key": "everbank_hysa",
@@ -44,6 +62,12 @@
       "url": "https://money.x.com/en/i/interest-faq"
     },
     {
+      "key": "openbank_hysa",
+      "name": "Openbank HYSA",
+      "rate": 4.0,
+      "url": "https://www.openbank.us/banking/high-yield-savings-account"
+    },
+    {
       "key": "bask_hysa",
       "name": "Bask Interest Savings",
       "rate": 3.9,
@@ -62,18 +86,6 @@
       "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
     },
     {
-      "key": "varo_hysa",
-      "name": "Varo Bank Savings",
-      "rate": 3.75,
-      "url": "https://www.varomoney.com/savings-account/"
-    },
-    {
-      "key": "synchrony_hysa",
-      "name": "Synchrony HYSA",
-      "rate": 3.75,
-      "url": "https://www.synchronybank.com/banking/high-yield-savings/"
-    },
-    {
       "key": "cit_hysa",
       "name": "CIT Bank Platinum Savings",
       "rate": 3.75,
@@ -84,6 +96,18 @@
       "name": "E*TRADE Premium Savings",
       "rate": 3.75,
       "url": "https://us.etrade.com/bank/premium-savings-account"
+    },
+    {
+      "key": "varo_hysa",
+      "name": "Varo Bank Savings",
+      "rate": 3.75,
+      "url": "https://www.varomoney.com/savings-account/"
+    },
+    {
+      "key": "synchrony_hysa",
+      "name": "Synchrony HYSA",
+      "rate": 3.75,
+      "url": "https://www.synchronybank.com/banking/high-yield-savings/"
     },
     {
       "key": "marcus_hysa",
@@ -110,16 +134,10 @@
       "url": "https://www.ufbdirect.com/savings"
     },
     {
-      "key": "capital_one_hysa",
-      "name": "Capital One HYSA",
+      "key": "ally_hysa",
+      "name": "Ally HYSA",
       "rate": 3.2,
-      "url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/"
-    },
-    {
-      "key": "amex_hysa",
-      "name": "American Express HYSA",
-      "rate": 3.2,
-      "url": "https://www.americanexpress.com/en-us/banking/online-savings/high-yield-savings-account/"
+      "url": "https://www.ally.com/bank/online-savings-account/"
     },
     {
       "key": "discover_hysa",
@@ -128,16 +146,22 @@
       "url": "https://www.discover.com/online-banking/savings-account/"
     },
     {
+      "key": "amex_hysa",
+      "name": "American Express HYSA",
+      "rate": 3.2,
+      "url": "https://www.americanexpress.com/en-us/banking/online-savings/high-yield-savings-account/"
+    },
+    {
       "key": "barclays_hysa",
       "name": "Barclays HYSA",
       "rate": 3.2,
       "url": "https://banking.barclaysus.com/online-savings"
     },
     {
-      "key": "ally_hysa",
-      "name": "Ally HYSA",
+      "key": "capital_one_hysa",
+      "name": "Capital One HYSA",
       "rate": 3.2,
-      "url": "https://www.ally.com/bank/online-savings-account/"
+      "url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/"
     }
   ]
 }

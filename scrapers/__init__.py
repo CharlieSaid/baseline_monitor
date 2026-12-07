@@ -1,6 +1,7 @@
 """Rate scrapers — one module per data source."""
 
 from scrapers import (
+    ablebanking_hysa,
     ally_hysa,
     amex_hysa,
     axos_hysa,
@@ -15,6 +16,9 @@ from scrapers import (
     forbright_hysa,
     happen_hysa,
     marcus_hysa,
+    openbank_hysa,
+    peak_hysa,
+    pibank_hysa,
     sofi_hysa,
     synchrony_hysa,
     tbill_4week,
@@ -50,10 +54,15 @@ SOURCES = [
     forbright_hysa,
     etrade_hysa,
     x_money,
+    peak_hysa,
+    openbank_hysa,
+    ablebanking_hysa,
+    pibank_hysa,
 ]
 
 __all__ = [
     "SOURCES",
+    "ablebanking_hysa",
     "ally_hysa",
     "amex_hysa",
     "axos_hysa",
@@ -68,6 +77,9 @@ __all__ = [
     "forbright_hysa",
     "happen_hysa",
     "marcus_hysa",
+    "openbank_hysa",
+    "peak_hysa",
+    "pibank_hysa",
     "sofi_hysa",
     "synchrony_hysa",
     "tbill_4week",
