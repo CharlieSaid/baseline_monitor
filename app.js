@@ -11,8 +11,9 @@ const HISTORY_URL = "data/history.json";
 
 const BENCHMARK_KEYS = new Set(["tbill_4week", "vmfxx"]);
 const RANGE_DAYS = { "1M": 30, "3M": 90, "6M": 180, ALL: null };
-/** Break the line when consecutive samples are more than this many days apart. */
-const GAP_BREAK_DAYS = 1.5;
+/** Break the line when consecutive samples are more than this many days apart.
+ *  (~1 missed day still connects; multi-week outages leave a visible hole.) */
+const GAP_BREAK_DAYS = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SERIES_COLORS = [
@@ -112,6 +113,17 @@ function gapTooLarge(ctx) {
   return Math.abs(x1 - x0) / DAY_MS > GAP_BREAK_DAYS;
 }
 
+/** True at the ends of a contiguous run (incl. a lone sample after an outage). */
+function isRunEndpoint(data, index) {
+  const curr = data[index];
+  if (curr == null || curr.y == null) return false;
+  const prev = data[index - 1];
+  const next = data[index + 1];
+  const prevMissing = prev == null || prev.y == null;
+  const nextMissing = next == null || next.y == null;
+  return prevMissing || nextMissing;
+}
+
 function buildDatasets(filtered) {
   const keys = extraKey && !baseKeys.includes(extraKey)
     ? [...baseKeys, extraKey]
@@ -120,8 +132,9 @@ function buildDatasets(filtered) {
   return keys.map((key, i) => {
     const color = seriesColor(key, i);
     const isHighlight = highlightKey === key;
-    const isBenchmark = BENCHMARK_KEYS.has(key);
     const isExtra = key === extraKey;
+    // Line width in px; endpoint squares use radius = half of this so they match the stroke.
+    const lineWidth = isHighlight ? 4.5 : isExtra ? 4 : 3.5;
 
     return {
       label: nameByKey[key] || key,
@@ -129,13 +142,19 @@ function buildDatasets(filtered) {
       data: buildSeriesPoints(filtered, key),
       borderColor: color,
       backgroundColor: color,
-      borderWidth: isHighlight ? 3 : isExtra ? 2.5 : 1.75,
-      borderDash: isBenchmark ? [5, 4] : [],
-      // Keep a small point so isolated samples after a gap (e.g. Dec 5) stay visible.
-      pointRadius: isHighlight ? 3.5 : 2,
-      pointHoverRadius: 5,
+      borderWidth: lineWidth,
+      // Dense runs: pure stroke only (no mid-line markers). Cap/isolate ends with a
+      // square the same width as the stroke so lone post-gap samples stay visible.
+      borderCapStyle: "butt",
+      borderJoinStyle: "miter",
+      pointStyle: "rect",
+      pointBorderWidth: 0,
       pointBackgroundColor: color,
-      tension: 0.2,
+      pointRadius: (ctx) =>
+        isRunEndpoint(ctx.dataset.data, ctx.dataIndex) ? lineWidth / 2 : 0,
+      pointHoverRadius: (ctx) =>
+        isRunEndpoint(ctx.dataset.data, ctx.dataIndex) ? lineWidth / 2 + 1.5 : 4,
+      tension: 0,
       spanGaps: false,
       segment: {
         borderColor: (ctx) => (gapTooLarge(ctx) ? "transparent" : undefined),
