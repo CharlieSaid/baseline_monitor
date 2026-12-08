@@ -2815,5 +2815,37 @@
       "everbank_hysa": 4.2,
       "peak_hysa": 4.27
     }
+  },
+  {
+    "date": "2026-12-08",
+    "rates": {
+      "vmfxx": 3.84,
+      "capital_one_hysa": 3.2,
+      "synchrony_hysa": 3.75,
+      "marcus_hysa": 3.5,
+      "x_money": 4.0,
+      "discover_hysa": 3.2,
+      "ablebanking_hysa": 4.55,
+      "amex_hysa": 3.2,
+      "openbank_hysa": 4.0,
+      "bread_hysa": 4.15,
+      "axos_hysa": 4.01,
+      "bask_hysa": 3.9,
+      "etrade_hysa": 3.75,
+      "pibank_hysa": 4.4,
+      "forbright_hysa": 3.85,
+      "everbank_hysa": 4.2,
+      "cit_hysa": 3.75,
+      "ally_hysa": 3.2,
+      "tbill_4week": 4.28,
+      "varo_hysa": 3.75,
+      "valley_direct_hysa": 3.3,
+      "western_alliance_hysa": 4.0,
+      "ufb_direct_hysa": 3.26,
+      "sofi_hysa": 3.3,
+      "happen_hysa": 4.2,
+      "barclays_hysa": 3.2,
+      "peak_hysa": 4.27
+    }
   }
 ]
