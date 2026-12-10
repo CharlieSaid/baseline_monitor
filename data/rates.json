@@ -68,6 +68,12 @@
       "url": "https://money.x.com/en/i/interest-faq"
     },
     {
+      "key": "vmfxx",
+      "name": "VMFXX",
+      "rate": 4.0,
+      "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
+    },
+    {
       "key": "bask_hysa",
       "name": "Bask Interest Savings",
       "rate": 3.9,
@@ -78,12 +84,6 @@
       "name": "Forbright Growth Savings",
       "rate": 3.85,
       "url": "https://www.forbrightbank.com/stories/resources/growth-savings-product-guide/"
-    },
-    {
-      "key": "vmfxx",
-      "name": "VMFXX",
-      "rate": 3.82,
-      "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
     },
     {
       "key": "varo_hysa",
