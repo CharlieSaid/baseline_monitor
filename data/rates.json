@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "rates": [
     {
       "key": "ablebanking_hysa",
@@ -10,7 +10,7 @@
     {
       "key": "pibank_hysa",
       "name": "Pibank Savings",
-      "rate": 4.4,
+      "rate": 4.5,
       "url": "https://www.pibank.com/pibank-savings/"
     },
     {
@@ -38,16 +38,16 @@
       "url": "https://www.everbank.com/banking/performance-savings"
     },
     {
+      "key": "vmfxx",
+      "name": "VMFXX",
+      "rate": 4.16,
+      "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
+    },
+    {
       "key": "bread_hysa",
       "name": "Bread Savings HYSA",
       "rate": 4.15,
       "url": "https://breadsavings.com/"
-    },
-    {
-      "key": "vmfxx",
-      "name": "VMFXX",
-      "rate": 4.13,
-      "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
     },
     {
       "key": "bask_hysa",
@@ -86,12 +86,6 @@
       "url": "https://www.forbrightbank.com/stories/resources/growth-savings-product-guide/"
     },
     {
-      "key": "varo_hysa",
-      "name": "Varo Bank Savings",
-      "rate": 3.75,
-      "url": "https://www.varomoney.com/savings-account/"
-    },
-    {
       "key": "marcus_hysa",
       "name": "Marcus HYSA",
       "rate": 3.75,
@@ -110,10 +104,16 @@
       "url": "https://www.cit.com/cit-bank/platinum-savings"
     },
     {
-      "key": "discover_hysa",
-      "name": "Discover HYSA",
+      "key": "varo_hysa",
+      "name": "Varo Bank Savings",
+      "rate": 3.75,
+      "url": "https://www.varomoney.com/savings-account/"
+    },
+    {
+      "key": "capital_one_hysa",
+      "name": "Capital One HYSA",
       "rate": 3.35,
-      "url": "https://www.discover.com/online-banking/savings-account/"
+      "url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/"
     },
     {
       "key": "ally_hysa",
@@ -128,10 +128,10 @@
       "url": "https://www.americanexpress.com/en-us/banking/online-savings/high-yield-savings-account/"
     },
     {
-      "key": "capital_one_hysa",
-      "name": "Capital One HYSA",
+      "key": "discover_hysa",
+      "name": "Discover HYSA",
       "rate": 3.35,
-      "url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/"
+      "url": "https://www.discover.com/online-banking/savings-account/"
     },
     {
       "key": "valley_direct_hysa",
