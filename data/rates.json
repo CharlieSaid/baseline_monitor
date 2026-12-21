@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "rates": [
     {
       "key": "ablebanking_hysa",
@@ -86,6 +86,12 @@
       "url": "https://www.forbrightbank.com/stories/resources/growth-savings-product-guide/"
     },
     {
+      "key": "etrade_hysa",
+      "name": "E*TRADE Premium Savings",
+      "rate": 3.75,
+      "url": "https://us.etrade.com/bank/premium-savings-account"
+    },
+    {
       "key": "marcus_hysa",
       "name": "Marcus HYSA",
       "rate": 3.75,
@@ -98,22 +104,10 @@
       "url": "https://www.cit.com/cit-bank/platinum-savings"
     },
     {
-      "key": "etrade_hysa",
-      "name": "E*TRADE Premium Savings",
-      "rate": 3.75,
-      "url": "https://us.etrade.com/bank/premium-savings-account"
-    },
-    {
       "key": "varo_hysa",
       "name": "Varo Bank Savings",
       "rate": 3.75,
       "url": "https://www.varomoney.com/savings-account/"
-    },
-    {
-      "key": "ally_hysa",
-      "name": "Ally HYSA",
-      "rate": 3.35,
-      "url": "https://www.ally.com/bank/online-savings-account/"
     },
     {
       "key": "capital_one_hysa",
@@ -132,6 +126,12 @@
       "name": "American Express HYSA",
       "rate": 3.35,
       "url": "https://www.americanexpress.com/en-us/banking/online-savings/high-yield-savings-account/"
+    },
+    {
+      "key": "ally_hysa",
+      "name": "Ally HYSA",
+      "rate": 3.35,
+      "url": "https://www.ally.com/bank/online-savings-account/"
     },
     {
       "key": "sofi_hysa",
