@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "rates": [
     {
       "key": "ablebanking_hysa",
@@ -16,7 +16,7 @@
     {
       "key": "tbill_4week",
       "name": "T-Bill (4-week)",
-      "rate": 4.31,
+      "rate": 4.34,
       "url": "https://www.treasurydirect.gov/auctions/upcoming/"
     },
     {
@@ -32,28 +32,16 @@
       "url": "https://breadsavings.com/"
     },
     {
-      "key": "happen_hysa",
-      "name": "Happen LevelUp Savings",
+      "key": "vmfxx",
+      "name": "VMFXX",
       "rate": 4.2,
-      "url": "https://www.happen.com/personal-banking"
+      "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
     },
     {
       "key": "everbank_hysa",
       "name": "EverBank Performance Savings",
       "rate": 4.2,
       "url": "https://www.everbank.com/banking/performance-savings"
-    },
-    {
-      "key": "vmfxx",
-      "name": "VMFXX",
-      "rate": 4.19,
-      "url": "https://investor.vanguard.com/investment-products/mutual-funds/profile/vmfxx#overview"
-    },
-    {
-      "key": "forbright_hysa",
-      "name": "Forbright Growth Savings",
-      "rate": 4.05,
-      "url": "https://www.forbrightbank.com/stories/resources/growth-savings-product-guide/"
     },
     {
       "key": "bask_hysa",
@@ -68,6 +56,12 @@
       "url": "https://www.axosbank.com/personal/bank/savings-accounts/summit-savings"
     },
     {
+      "key": "synchrony_hysa",
+      "name": "Synchrony HYSA",
+      "rate": 4.0,
+      "url": "https://www.synchronybank.com/banking/high-yield-savings/"
+    },
+    {
       "key": "western_alliance_hysa",
       "name": "Western Alliance HYSA",
       "rate": 4.0,
@@ -78,12 +72,6 @@
       "name": "X Money",
       "rate": 4.0,
       "url": "https://money.x.com/en/i/interest-faq"
-    },
-    {
-      "key": "synchrony_hysa",
-      "name": "Synchrony HYSA",
-      "rate": 4.0,
-      "url": "https://www.synchronybank.com/banking/high-yield-savings/"
     },
     {
       "key": "marcus_hysa",
@@ -98,34 +86,28 @@
       "url": "https://www.cit.com/cit-bank/platinum-savings"
     },
     {
-      "key": "varo_hysa",
-      "name": "Varo Bank Savings",
-      "rate": 3.75,
-      "url": "https://www.varomoney.com/savings-account/"
-    },
-    {
       "key": "etrade_hysa",
       "name": "E*TRADE Premium Savings",
       "rate": 3.75,
       "url": "https://us.etrade.com/bank/premium-savings-account"
     },
     {
-      "key": "sofi_hysa",
-      "name": "SoFi HYSA",
-      "rate": 3.5,
-      "url": "https://www.sofi.com/banking/savings-account/"
-    },
-    {
-      "key": "amex_hysa",
-      "name": "American Express HYSA",
-      "rate": 3.35,
-      "url": "https://www.americanexpress.com/en-us/banking/online-savings/high-yield-savings-account/"
+      "key": "varo_hysa",
+      "name": "Varo Bank Savings",
+      "rate": 3.75,
+      "url": "https://www.varomoney.com/savings-account/"
     },
     {
       "key": "capital_one_hysa",
       "name": "Capital One HYSA",
       "rate": 3.35,
       "url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/"
+    },
+    {
+      "key": "amex_hysa",
+      "name": "American Express HYSA",
+      "rate": 3.35,
+      "url": "https://www.americanexpress.com/en-us/banking/online-savings/high-yield-savings-account/"
     },
     {
       "key": "ally_hysa",
