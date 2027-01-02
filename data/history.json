@@ -3561,5 +3561,36 @@
       "etrade_hysa": 3.85,
       "x_money": 4.0
     }
+  },
+  {
+    "date": "2027-01-02",
+    "rates": {
+      "cit_hysa": 3.75,
+      "barclays_hysa": 3.2,
+      "etrade_hysa": 3.85,
+      "ablebanking_hysa": 4.55,
+      "forbright_hysa": 4.05,
+      "peak_hysa": 4.3,
+      "x_money": 4.0,
+      "varo_hysa": 3.75,
+      "vmfxx": 4.26,
+      "happen_hysa": 4.2,
+      "capital_one_hysa": 3.35,
+      "tbill_4week": 4.33,
+      "valley_direct_hysa": 3.3,
+      "ally_hysa": 3.35,
+      "bask_hysa": 4.05,
+      "synchrony_hysa": 4.0,
+      "amex_hysa": 3.35,
+      "ufb_direct_hysa": 3.26,
+      "axos_hysa": 4.01,
+      "pibank_hysa": 4.5,
+      "discover_hysa": 3.35,
+      "bread_hysa": 4.25,
+      "everbank_hysa": 4.2,
+      "western_alliance_hysa": 4.0,
+      "marcus_hysa": 3.75,
+      "sofi_hysa": 3.5
+    }
   }
 ]
